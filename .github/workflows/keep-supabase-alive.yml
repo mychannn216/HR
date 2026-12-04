@@ -1,0 +1,58 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # Tự động chạy mỗi 3 ngày lúc 02:00 UTC (09:00 giờ Việt Nam)
+    - cron: '0 2 */3 * *'
+  # Cho phép bấm chạy thử thủ công trên giao diện GitHub Actions
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase keep_alive_ping RPC
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Thiếu GitHub Secrets: SUPABASE_URL hoặc SUPABASE_ANON_KEY."
+            echo "Vào Repository -> Settings -> Secrets and variables -> Actions để thêm 2 biến này."
+            exit 1
+          fi
+
+          BASE_URL="${SUPABASE_URL%/}"
+
+          # Gọi hàm RPC keep_alive_ping() (an toàn, không lộ dữ liệu, chạy query thật trên Postgres)
+          HTTP_STATUS=$(curl -sS -o /tmp/ping_response.txt -w "%{http_code}" \
+            -X POST "${BASE_URL}/rest/v1/rpc/keep_alive_ping" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+
+          echo "RPC keep_alive_ping HTTP status: ${HTTP_STATUS}"
+          cat /tmp/ping_response.txt
+          echo ""
+
+          if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 300 ]; then
+            echo "Supabase ping thành công!"
+            exit 0
+          fi
+
+          # Fallback nếu chưa chạy enable_security.sql (chưa có hàm keep_alive_ping)
+          echo "RPC chưa sẵn sàng, thử ping endpoint /rest/v1/ ..."
+          FALLBACK_STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
+            -X GET "${BASE_URL}/rest/v1/" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+
+          echo "Fallback HTTP status: ${FALLBACK_STATUS}"
+          if [ "$FALLBACK_STATUS" -ge 200 ] && [ "$FALLBACK_STATUS" -lt 300 ]; then
+            echo "Supabase ping fallback thành công!"
+            exit 0
+          fi
+
+          echo "Ping Supabase thất bại!"
+          exit 1

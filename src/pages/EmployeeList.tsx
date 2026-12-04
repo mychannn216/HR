@@ -35,6 +35,7 @@ import type { Employee, EmployeeStatus } from '../types';
 import { getEmployees, deleteEmployee } from '../services/employeeService';
 import { exportContractToDocx, generateContractCode } from '../utils/contractExport';
 import { EmployeeJobManagement } from './EmployeeJobManagement';
+import { useSignedUrl } from '../hooks/useSignedUrl';
 
 const { Option } = Select;
 
@@ -58,6 +59,11 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
   // Detail Modal state
   const [detailModalVisible, setDetailModalVisible] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+
+  // Signed URLs cho ảnh CCCD & QR trong Modal chi tiết
+  const selectedFrontUrl = useSignedUrl(selectedEmployee?.id_card_front_url);
+  const selectedBackUrl = useSignedUrl(selectedEmployee?.id_card_back_url);
+  const selectedQrUrl = useSignedUrl(selectedEmployee?.qr_code_url);
 
   // Drawer Quản lý Job & PO state
   const [selectedJobEmployee, setSelectedJobEmployee] = useState<Employee | null>(null);
@@ -558,7 +564,7 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
                   <div className="text-xs font-medium text-slate-600 mb-2">CCCD Mặt trước</div>
                   {selectedEmployee.id_card_front_url ? (
                     <Image
-                      src={selectedEmployee.id_card_front_url}
+                      src={selectedFrontUrl || undefined}
                       alt="CCCD mặt trước"
                       className="max-h-36 rounded object-cover mx-auto"
                     />
@@ -574,7 +580,7 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
                   <div className="text-xs font-medium text-slate-600 mb-2">CCCD Mặt sau</div>
                   {selectedEmployee.id_card_back_url ? (
                     <Image
-                      src={selectedEmployee.id_card_back_url}
+                      src={selectedBackUrl || undefined}
                       alt="CCCD mặt sau"
                       className="max-h-36 rounded object-cover mx-auto"
                     />
@@ -590,7 +596,7 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
                   <div className="text-xs font-medium text-slate-600 mb-2">Mã QR Ngân hàng</div>
                   {selectedEmployee.qr_code_url ? (
                     <Image
-                      src={selectedEmployee.qr_code_url}
+                      src={selectedQrUrl || undefined}
                       alt="Mã QR ngân hàng"
                       className="max-h-36 rounded object-contain mx-auto"
                     />

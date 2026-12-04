@@ -1,14 +1,24 @@
 import React, { useState } from "react";
-import { ConfigProvider, Layout, Menu, Alert } from "antd";
-import { TeamOutlined, CalculatorOutlined } from "@ant-design/icons";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ConfigProvider, Layout, Menu, Alert, Spin, Button, Tag, Tooltip, message } from "antd";
+import {
+  TeamOutlined,
+  CalculatorOutlined,
+  AppstoreOutlined,
+  LogoutOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import viVN from "antd/locale/vi_VN";
-import type { Employee } from "./types";
+import type { Employee, UserProfile } from "./types";
 import { EmployeeList } from "./pages/EmployeeList";
 import { EmployeeForm } from "./pages/EmployeeForm";
 import { MonthlySettlement } from "./pages/MonthlySettlement";
+import { LoginPage } from "./pages/LoginPage";
+import { EmployeeDirectoryPage } from "./features/employees";
 import { isSupabaseConfigured } from "./services/supabaseClient";
+import { clearSignedUrlCache } from "./services/storageService";
 import { useRealtimeJobs } from "./hooks/useRealtimeJobs";
+import { useAuth } from "./hooks/useAuth";
 
 const { Header, Content, Footer } = Layout;
 
@@ -22,14 +32,26 @@ const queryClient = new QueryClient({
   },
 });
 
-type AppView = "employees" | "employee_create" | "employee_edit" | "settlement";
+type AppView = "employees" | "directory" | "employee_create" | "employee_edit" | "settlement";
 
-export const AppContent: React.FC = () => {
+interface AuthenticatedAppProps {
+  profile: UserProfile | null;
+  userEmail?: string | null;
+  onSignOut: () => Promise<void>;
+}
+
+const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
+  profile,
+  userEmail,
+  onSignOut,
+}) => {
+  const qc = useQueryClient();
   // Mặc định mở tab Hồ sơ nhân sự
   const [currentView, setCurrentView] = useState<AppView>("employees");
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
 
-  // Kích hoạt đồng bộ Realtime cho Jobs & POs từ Supabase
+  // Chỉ kích hoạt đồng bộ Realtime sau khi đã đăng nhập thành công
   useRealtimeJobs();
 
   const handleAddNewEmployee = () => {
@@ -52,16 +74,34 @@ export const AppContent: React.FC = () => {
     setCurrentView("employees");
   };
 
+  const handleLogout = async () => {
+    setSigningOut(true);
+    try {
+      await onSignOut();
+      qc.clear();
+      clearSignedUrlCache();
+      message.success("Đã đăng xuất an toàn.");
+    } catch (err: unknown) {
+      message.error(err instanceof Error ? err.message : "Đăng xuất thất bại.");
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
   // Xác định active menu key
   const getSelectedMenuKey = () => {
+    if (currentView === "directory") return "directory";
     if (currentView.startsWith("employee")) return "employees";
     return "settlement";
   };
 
+  const displayName = profile?.full_name || userEmail || "Tài khoản nội bộ";
+  const roleLabel = profile?.role === "accountant" ? "Kế toán" : "Trưởng dự án";
+
   return (
     <Layout className="min-h-screen bg-slate-100">
       {/* HEADER THANH ĐIỀU HƯỚNG TINH GỌN */}
-      <Header className="bg-white border-b border-slate-200 px-4 md:px-8 flex flex-wrap items-center justify-between sticky top-0 z-50 shadow-sm h-auto py-2 md:h-16">
+      <Header className="bg-white border-b border-slate-200 px-4 md:px-8 flex flex-wrap items-center justify-between sticky top-0 z-50 shadow-sm h-auto py-2 md:h-16 gap-2">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-black text-lg shadow-md shadow-blue-500/20">
             PM
@@ -76,20 +116,26 @@ export const AppContent: React.FC = () => {
           </div>
         </div>
 
-        {/* 2 MENU ĐIỀU HƯỚNG CHÍNH */}
-        <div className="flex items-center gap-2 my-1 md:my-0 flex-shrink-0">
+        {/* 3 MENU ĐIỀU HƯỚNG CHÍNH + TÀI KHOẢN */}
+        <div className="flex items-center gap-3 my-1 md:my-0 flex-wrap">
           <Menu
             mode="horizontal"
             disabledOverflow={true}
             selectedKeys={[getSelectedMenuKey()]}
             className="border-none font-semibold text-sm bg-transparent"
-            style={{ minWidth: 340, lineHeight: "60px" }}
+            style={{ minWidth: 440, lineHeight: "60px" }}
             items={[
               {
                 key: "employees",
                 icon: <TeamOutlined className="text-base" />,
                 label: "Hồ sơ nhân sự",
                 onClick: () => setCurrentView("employees"),
+              },
+              {
+                key: "directory",
+                icon: <AppstoreOutlined className="text-base" />,
+                label: "Danh bạ thẻ (Mới)",
+                onClick: () => setCurrentView("directory"),
               },
               {
                 key: "settlement",
@@ -99,6 +145,29 @@ export const AppContent: React.FC = () => {
               },
             ]}
           />
+
+          <div className="flex items-center gap-2 pl-3 border-l border-slate-200">
+            <div className="hidden lg:flex flex-col items-end leading-tight">
+              <span className="text-xs font-semibold text-slate-700 max-w-[160px] truncate flex items-center gap-1">
+                <UserOutlined className="text-blue-500" />
+                {displayName}
+              </span>
+              <Tag color={profile?.role === "accountant" ? "blue" : "cyan"} className="m-0 text-[10px] leading-4 px-1.5">
+                {roleLabel}
+              </Tag>
+            </div>
+            <Tooltip title={`Đăng xuất (${userEmail || displayName})`}>
+              <Button
+                size="small"
+                icon={<LogoutOutlined />}
+                loading={signingOut}
+                onClick={handleLogout}
+                className="text-slate-600 hover:text-red-600 border-slate-300"
+              >
+                <span className="hidden sm:inline">Đăng xuất</span>
+              </Button>
+            </Tooltip>
+          </div>
         </div>
       </Header>
 
@@ -133,6 +202,14 @@ export const AppContent: React.FC = () => {
           />
         )}
 
+        {/* VIEW DANH BẠ HỒ SƠ DẠNG LƯỚI THẺ */}
+        {currentView === "directory" && (
+          <EmployeeDirectoryPage
+            onAddNew={handleAddNewEmployee}
+            currentUserRole={profile?.role}
+          />
+        )}
+
         {/* VIEW TẠO MỚI / CHỈNH SỬA NHÂN SỰ */}
         {(currentView === "employee_create" ||
           currentView === "employee_edit") && (
@@ -155,6 +232,33 @@ export const AppContent: React.FC = () => {
         — Khen Trà My xinh mỗi ngày để được tăng lương
       </Footer>
     </Layout>
+  );
+};
+
+export const AppContent: React.FC = () => {
+  const { session, user, profile, loading, signIn, signOut } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-center gap-3">
+        <Spin size="large" />
+        <span className="text-xs font-medium text-slate-500">
+          Đang kiểm tra phiên đăng nhập...
+        </span>
+      </div>
+    );
+  }
+
+  if (!session) {
+    return <LoginPage onLogin={signIn} />;
+  }
+
+  return (
+    <AuthenticatedApp
+      profile={profile}
+      userEmail={user?.email}
+      onSignOut={signOut}
+    />
   );
 };
 

@@ -29,6 +29,7 @@ import type { Employee, EmployeeStatus } from '../types';
 import { createEmployee, updateEmployee } from '../services/employeeService';
 import { uploadEmployeeFile, type StorageFolder } from '../services/storageService';
 import { isSupabaseConfigured } from '../services/supabaseClient';
+import { useSignedUrl } from '../hooks/useSignedUrl';
 
 const { Option } = Select;
 
@@ -80,10 +81,15 @@ export const EmployeeForm: React.FC<EmployeeFormProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [showOtherPosition, setShowOtherPosition] = useState(false);
 
-  // Lưu trữ URLs ảnh
+  // Lưu trữ path/URL ảnh trong DB
   const [idCardFrontUrl, setIdCardFrontUrl] = useState<string | null>(null);
   const [idCardBackUrl, setIdCardBackUrl] = useState<string | null>(null);
   const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
+
+  // Signed URL hiển thị xem trước cho bucket Private
+  const idCardFrontPreviewUrl = useSignedUrl(idCardFrontUrl);
+  const idCardBackPreviewUrl = useSignedUrl(idCardBackUrl);
+  const qrCodePreviewUrl = useSignedUrl(qrCodeUrl);
 
   // Loading state cho từng ảnh upload
   const [uploadingFront, setUploadingFront] = useState(false);
@@ -458,7 +464,7 @@ export const EmployeeForm: React.FC<EmployeeFormProps> = ({
                 {idCardFrontUrl ? (
                   <div className="relative mb-3 flex flex-col items-center">
                     <Image
-                      src={idCardFrontUrl}
+                      src={idCardFrontPreviewUrl || undefined}
                       alt="CCCD mặt trước"
                       className="max-h-40 rounded object-cover shadow-sm"
                     />
@@ -494,7 +500,7 @@ export const EmployeeForm: React.FC<EmployeeFormProps> = ({
                 {idCardBackUrl ? (
                   <div className="relative mb-3 flex flex-col items-center">
                     <Image
-                      src={idCardBackUrl}
+                      src={idCardBackPreviewUrl || undefined}
                       alt="CCCD mặt sau"
                       className="max-h-40 rounded object-cover shadow-sm"
                     />
@@ -566,7 +572,7 @@ export const EmployeeForm: React.FC<EmployeeFormProps> = ({
             {qrCodeUrl ? (
               <div className="relative mb-3 flex flex-col items-center">
                 <Image
-                  src={qrCodeUrl}
+                  src={qrCodePreviewUrl || undefined}
                   alt="Mã QR ngân hàng"
                   className="max-h-40 rounded object-contain shadow-sm"
                 />
