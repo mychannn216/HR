@@ -166,7 +166,14 @@ $$;
 REVOKE ALL ON FUNCTION public.keep_alive_ping() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.keep_alive_ping() TO anon, authenticated;
 
--- 10. BẢO MẬT ROW LEVEL SECURITY (RLS) - CHỈ CHO PHÉP TÀI KHOẢN ĐÃ ĐĂNG NHẬP
+-- 10. BẢO MẬT ROW LEVEL SECURITY (RLS) + CẤP QUYỀN BẢNG CHO AUTHENTICATED
+-- Chặn hoàn toàn quyền bảng với anon, chỉ cấp quyền cho tài khoản đã đăng nhập (authenticated)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+REVOKE ALL ON TABLE public.profiles, public.employees, public.projects, public.purchase_orders, public.jobs FROM anon;
+GRANT SELECT, UPDATE ON TABLE public.profiles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.employees, public.projects, public.purchase_orders, public.jobs TO authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.employees ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
