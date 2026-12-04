@@ -31,3 +31,7 @@ dist-ssr
 # Backups
 backup_unused_files.zip
 
+# Netlify
+.netlify
+
+
