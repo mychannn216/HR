@@ -127,11 +127,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
             </Button>
           </Form.Item>
         </Form>
-
-        {/* GHI CHÚ BẢO MẬT */}
-        <div className="mt-6 pt-4 border-t border-slate-100 flex items-start gap-2 text-[11px] text-slate-400 leading-relaxed">
-          <SafetyCertificateOutlined className="text-emerald-500 text-sm mt-0.5 flex-shrink-0" />
-        </div>
       </div>
     </div>
   );
