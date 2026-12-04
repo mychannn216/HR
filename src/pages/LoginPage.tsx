@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
-import { Form, Input, Button, Alert, Typography } from 'antd';
-import { LockOutlined, MailOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
-import { isSupabaseConfigured } from '../services/supabaseClient';
+import React, { useState } from "react";
+import { Form, Input, Button, Alert, Typography } from "antd";
+import {
+  LockOutlined,
+  MailOutlined,
+  SafetyCertificateOutlined,
+} from "@ant-design/icons";
+import { isSupabaseConfigured } from "../services/supabaseClient";
 
 const { Title, Text } = Typography;
 
@@ -20,7 +24,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
       await onLogin(values.email, values.password);
     } catch (err: unknown) {
       setErrorMessage(
-        err instanceof Error ? err.message : 'Đăng nhập thất bại, vui lòng thử lại.'
+        err instanceof Error
+          ? err.message
+          : "Đăng nhập thất bại, vui lòng thử lại.",
       );
     } finally {
       setSubmitting(false);
@@ -73,10 +79,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
         >
           <Form.Item
             name="email"
-            label={<span className="text-xs font-semibold text-slate-600">Email nội bộ</span>}
+            label={
+              <span className="text-xs font-semibold text-slate-600">
+                Email nội bộ
+              </span>
+            }
             rules={[
-              { required: true, message: 'Vui lòng nhập email đăng nhập' },
-              { type: 'email', message: 'Định dạng email không hợp lệ' },
+              { required: true, message: "Vui lòng nhập email đăng nhập" },
+              { type: "email", message: "Định dạng email không hợp lệ" },
             ]}
           >
             <Input
@@ -89,8 +99,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
 
           <Form.Item
             name="password"
-            label={<span className="text-xs font-semibold text-slate-600">Mật khẩu</span>}
-            rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]}
+            label={
+              <span className="text-xs font-semibold text-slate-600">
+                Mật khẩu
+              </span>
+            }
+            rules={[{ required: true, message: "Vui lòng nhập mật khẩu" }]}
           >
             <Input.Password
               prefix={<LockOutlined className="text-slate-400 mr-1" />}
@@ -117,9 +131,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
         {/* GHI CHÚ BẢO MẬT */}
         <div className="mt-6 pt-4 border-t border-slate-100 flex items-start gap-2 text-[11px] text-slate-400 leading-relaxed">
           <SafetyCertificateOutlined className="text-emerald-500 text-sm mt-0.5 flex-shrink-0" />
-          <span>
-            Hệ thống bảo vệ dữ liệu nhân sự bằng Supabase Auth, RLS và kho ảnh CCCD riêng tư. Tài khoản được cấp bởi quản trị viên trên Supabase Dashboard.
-          </span>
         </div>
       </div>
     </div>
