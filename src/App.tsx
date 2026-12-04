@@ -1,5 +1,15 @@
 import React, { useState } from "react";
-import { ConfigProvider, Layout, Menu, Alert, Spin, Button, Tag, Tooltip, message } from "antd";
+import {
+  ConfigProvider,
+  Layout,
+  Menu,
+  Alert,
+  Spin,
+  Button,
+  Tag,
+  Tooltip,
+  message,
+} from "antd";
 import {
   TeamOutlined,
   CalculatorOutlined,
@@ -7,7 +17,11 @@ import {
   LogoutOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQueryClient,
+} from "@tanstack/react-query";
 import viVN from "antd/locale/vi_VN";
 import type { Employee, UserProfile } from "./types";
 import { EmployeeList } from "./pages/EmployeeList";
@@ -32,7 +46,12 @@ const queryClient = new QueryClient({
   },
 });
 
-type AppView = "employees" | "directory" | "employee_create" | "employee_edit" | "settlement";
+type AppView =
+  | "employees"
+  | "directory"
+  | "employee_create"
+  | "employee_edit"
+  | "settlement";
 
 interface AuthenticatedAppProps {
   profile: UserProfile | null;
@@ -110,9 +129,6 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
             <h1 className="text-sm md:text-base font-bold text-slate-800 leading-tight m-0">
               Quản lý Nhân sự & Quyết toán Dự án
             </h1>
-            <p className="text-xs text-slate-400 m-0 hidden sm:block">
-              Hồ sơ nhân sự • Giao Job • Đơn PO • Quyết toán
-            </p>
           </div>
         </div>
 
@@ -152,7 +168,10 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
                 <UserOutlined className="text-blue-500" />
                 {displayName}
               </span>
-              <Tag color={profile?.role === "accountant" ? "blue" : "cyan"} className="m-0 text-[10px] leading-4 px-1.5">
+              <Tag
+                color={profile?.role === "accountant" ? "blue" : "cyan"}
+                className="m-0 text-[10px] leading-4 px-1.5"
+              >
                 {roleLabel}
               </Tag>
             </div>
@@ -228,8 +247,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
 
       {/* FOOTER */}
       <Footer className="text-center text-xs text-slate-400 bg-transparent py-6">
-        Hệ thống Quản lý Nhân sự & Quyết toán Dự án © {new Date().getFullYear()}{" "}
-        — Khen Trà My xinh mỗi ngày để được tăng lương
+        Khen Trà My xinh mỗi ngày để được tăng lương
       </Footer>
     </Layout>
   );
