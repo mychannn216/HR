@@ -99,23 +99,25 @@ export const EmployeeDataSheet: React.FC<EmployeeDataSheetProps> = ({
         worksheet.addRow({
           code: emp.code || 'MS000',
           name: emp.full_name,
-          gender: emp.gender || 'Nam',
-          position: emp.position,
-          department: emp.department || 'Phòng Kinh doanh',
+          gender: emp.gender || '',
+          position: emp.position || '',
+          department: emp.department || '',
           dob: emp.dob ? dayjs(emp.dob).format('DD/MM/YYYY') : '',
           phone: emp.phone || '',
           join_date: emp.join_date ? dayjs(emp.join_date).format('DD/MM/YYYY') : '',
           leave_date: emp.leave_date ? dayjs(emp.leave_date).format('DD/MM/YYYY') : '',
-          education: emp.education || 'Đại học',
+          education: emp.education || '',
           status:
             emp.work_status === 'inactive'
               ? 'Đã nghỉ việc'
               : emp.work_status === 'maternity'
               ? 'Nghỉ thai sản'
+              : emp.work_status === 'probation'
+              ? 'Thử việc'
               : 'Đang làm',
           age_group: getAgeGroup(emp.dob),
           seniority: getSeniorityGroup(emp.join_date, emp.leave_date),
-          contract: emp.contract_type || 'Chính thức',
+          contract: emp.contract_type || '',
         });
       });
 
@@ -165,25 +167,33 @@ export const EmployeeDataSheet: React.FC<EmployeeDataSheetProps> = ({
       dataIndex: 'gender',
       key: 'gender',
       width: 90,
-      render: (gender: string) => (
-        <Tag color={gender === 'Nữ' ? 'magenta' : 'blue'} className="m-0 font-medium text-xs">
-          {gender || 'Nam'}
-        </Tag>
-      ),
+      render: (gender?: string) =>
+        gender ? (
+          <Tag color={gender === 'Nữ' ? 'magenta' : 'blue'} className="m-0 font-medium text-xs">
+            {gender}
+          </Tag>
+        ) : (
+          <span className="text-slate-400">—</span>
+        ),
     },
     {
       title: 'Vị trí chức danh',
       dataIndex: 'position',
       key: 'position',
       width: 180,
-      render: (pos: string) => <span className="font-medium text-slate-700">{pos}</span>,
+      render: (pos: string) =>
+        pos ? (
+          <span className="font-medium text-slate-700">{pos}</span>
+        ) : (
+          <span className="text-slate-400 italic text-xs">Chưa phân công</span>
+        ),
     },
     {
       title: 'Phòng ban',
       dataIndex: 'department',
       key: 'department',
       width: 170,
-      render: (dept: string) => <span className="text-slate-600">{dept || 'Phòng Kinh doanh'}</span>,
+      render: (dept: string) => <span className="text-slate-600">{dept || '—'}</span>,
     },
     {
       title: 'Ngày sinh',
@@ -221,7 +231,7 @@ export const EmployeeDataSheet: React.FC<EmployeeDataSheetProps> = ({
       dataIndex: 'education',
       key: 'education',
       width: 120,
-      render: (edu: string) => <span className="text-slate-600">{edu || 'Đại học'}</span>,
+      render: (edu: string) => <span className="text-slate-600">{edu || '—'}</span>,
     },
     {
       title: 'Tình trạng',

@@ -300,12 +300,12 @@ export const EmployeeDetailModal: React.FC<EmployeeDetailModalProps> = ({
           >
             <Descriptions.Item label="Chức danh / Vị trí">
               <span className="font-bold text-slate-800">
-                {currentEmp.position}
+                {currentEmp.position || 'Chưa phân công'}
               </span>
             </Descriptions.Item>
             <Descriptions.Item label="Phòng ban / Khối">
               <span className="text-slate-700">
-                {currentEmp.department || 'Dự án / Khối Sản phẩm'}
+                {currentEmp.department || 'Chưa cập nhật'}
               </span>
             </Descriptions.Item>
             <Descriptions.Item label="Loại hợp đồng">

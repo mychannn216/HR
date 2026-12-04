@@ -224,13 +224,16 @@ export const EmployeeProfileView: React.FC<EmployeeProfileViewProps> = ({
           </div>
 
           {/* GIỚI TÍNH */}
-          <div className="text-xs text-slate-500 mt-1 font-medium">
-            Giới tính: <span className="text-slate-800 font-semibold">{currentEmp.gender || 'Nam'}</span>
-          </div>
+          {currentEmp.gender && (
+            <div className="text-xs text-slate-500 mt-1 font-medium">
+              Giới tính: <span className="text-slate-800 font-semibold">{currentEmp.gender}</span>
+            </div>
+          )}
 
           {/* CHỨC VỤ - PHÒNG BAN */}
           <div className="text-xs text-slate-700 font-semibold mt-1">
-            {currentEmp.position} - {currentEmp.department || 'Phòng Kinh doanh'}
+            {currentEmp.position || 'Chưa phân công'}
+            {currentEmp.department ? ` - ${currentEmp.department}` : ''}
           </div>
 
           {/* TAG TRẠNG THÁI KÉP THEO VIDEO */}
@@ -266,14 +269,14 @@ export const EmployeeProfileView: React.FC<EmployeeProfileViewProps> = ({
               <div className="flex items-center justify-between border-b border-slate-50 pb-2">
                 <span className="text-slate-500">Số điện thoại:</span>
                 <span className="font-semibold text-slate-800 font-mono">
-                  {currentEmp.phone || '09xxxxxxxx'}
+                  {currentEmp.phone || 'Chưa cập nhật'}
                 </span>
               </div>
 
               <div className="flex items-center justify-between border-b border-slate-50 pb-2">
                 <span className="text-slate-500">Ngày gia nhập (vào làm):</span>
                 <span className="font-semibold text-emerald-700">
-                  {currentEmp.join_date ? dayjs(currentEmp.join_date).format('DD/MM/YYYY') : '15/05/2022'}
+                  {currentEmp.join_date ? dayjs(currentEmp.join_date).format('DD/MM/YYYY') : 'Chưa cập nhật'}
                 </span>
               </div>
 
@@ -287,21 +290,21 @@ export const EmployeeProfileView: React.FC<EmployeeProfileViewProps> = ({
               <div className="flex items-center justify-between border-b border-slate-50 pb-2">
                 <span className="text-slate-500">Tốt nghiệp / Học vấn:</span>
                 <span className="font-semibold text-slate-800">
-                  {currentEmp.education || 'Đại học'}
+                  {currentEmp.education || 'Chưa cập nhật'}
                 </span>
               </div>
 
               <div className="flex items-center justify-between border-b border-slate-50 pb-2">
                 <span className="text-slate-500">Nơi ở hiện nay:</span>
                 <span className="font-semibold text-slate-800 truncate max-w-[200px]" title={currentEmp.permanent_address}>
-                  {currentEmp.permanent_address || 'Hà Nội'}
+                  {currentEmp.permanent_address || 'Chưa cập nhật'}
                 </span>
               </div>
 
               <div className="sm:col-span-2 flex items-start justify-between pt-1">
                 <span className="text-slate-500 flex-shrink-0 mr-4">Ghi chú:</span>
                 <span className="font-medium text-slate-700 text-right">
-                  {currentEmp.notes || 'Hồ sơ nhân sự hoàn thiện đầy đủ chứng từ.'}
+                  {currentEmp.notes || '—'}
                 </span>
               </div>
             </div>
@@ -317,12 +320,15 @@ export const EmployeeProfileView: React.FC<EmployeeProfileViewProps> = ({
             </div>
 
             <div className="space-y-3 mt-4 text-xs">
-              {/* 1. HỢP ĐỒNG THỬ VIỆC */}
+              {/* 1. NGÀY BẮT ĐẦU HỢP ĐỒNG */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/70 gap-2">
                 <div>
-                  <span className="font-bold text-slate-800">Hợp đồng thử việc:</span>
+                  <span className="font-bold text-slate-800">Ngày bắt đầu HĐ:</span>
                   <span className="ml-2 text-slate-600 font-mono">
-                    {currentEmp.probation_contract_date || '01/01/2022'}
+                    {currentEmp.probation_contract_date ||
+                      (currentEmp.contract_start_date
+                        ? dayjs(currentEmp.contract_start_date).format('DD/MM/YYYY')
+                        : 'Chưa cập nhật')}
                   </span>
                 </div>
                 <Button
@@ -332,16 +338,19 @@ export const EmployeeProfileView: React.FC<EmployeeProfileViewProps> = ({
                   onClick={handleExportContract}
                   className="p-0 text-blue-600 hover:text-blue-700 h-auto self-start sm:self-auto"
                 >
-                  Thông tin hợp đồng
+                  Xuất hợp đồng (.docx)
                 </Button>
               </div>
 
-              {/* 2. HỢP ĐỒNG CHÍNH THỨC */}
+              {/* 2. NGÀY KẾT THÚC HỢP ĐỒNG */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/70 gap-2">
                 <div>
-                  <span className="font-bold text-slate-800">Hợp đồng chính thức:</span>
+                  <span className="font-bold text-slate-800">Ngày kết thúc HĐ:</span>
                   <span className="ml-2 text-slate-600 font-mono">
-                    {currentEmp.official_contract_date || '01/03/2022'}
+                    {currentEmp.official_contract_date ||
+                      (currentEmp.contract_end_date
+                        ? dayjs(currentEmp.contract_end_date).format('DD/MM/YYYY')
+                        : 'Không thời hạn')}
                   </span>
                 </div>
                 <Button
@@ -351,7 +360,7 @@ export const EmployeeProfileView: React.FC<EmployeeProfileViewProps> = ({
                   onClick={handleExportContract}
                   className="p-0 text-blue-600 hover:text-blue-700 h-auto self-start sm:self-auto"
                 >
-                  Thông tin hợp đồng
+                  Xuất hợp đồng (.docx)
                 </Button>
               </div>
 

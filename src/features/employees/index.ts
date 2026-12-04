@@ -1,5 +1,4 @@
 export * from './types';
-export * from './mockData';
 export * from './useEmployees';
 export * from './useRealtimeEmployees';
 export * from './EmployeeFilterBar';

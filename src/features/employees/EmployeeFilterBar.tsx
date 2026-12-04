@@ -55,18 +55,18 @@ export const EmployeeFilterBar: React.FC<EmployeeFilterBarProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         {/* KHỐI BỘ LỌC TÌM KIẾM BÊN TRÁI (THEO VIDEO) */}
         <div className="flex flex-wrap items-center gap-3 flex-1">
-          {/* Dropdown lọc theo PHÒNG BAN (Chuẩn video) */}
+          {/* Dropdown lọc theo VỊ TRÍ CÔNG VIỆC */}
           <div className="w-full sm:w-56">
             <div className="text-[11px] font-bold text-slate-500 uppercase mb-1">
-              Phòng ban:
+              Vị trí công việc:
             </div>
             <Select
               value={selectedDepartment}
               onChange={onDepartmentChange}
               className="w-full"
-              placeholder="Chọn phòng ban"
+              placeholder="Chọn vị trí"
               options={[
-                { label: 'Tất cả phòng ban', value: 'all' },
+                { label: 'Tất cả vị trí', value: 'all' },
                 ...departments.map((dept) => ({ label: dept, value: dept })),
               ]}
             />

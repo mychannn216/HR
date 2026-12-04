@@ -134,7 +134,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
               {
                 key: "directory",
                 icon: <AppstoreOutlined className="text-base" />,
-                label: "Danh bạ thẻ (Mới)",
+                label: "Danh bạ thẻ",
                 onClick: () => setCurrentView("directory"),
               },
               {
@@ -172,7 +172,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
       </Header>
 
       {/* NỘI DUNG CHÍNH */}
-      <Content className="p-4 md:p-8 max-w-7xl mx-auto w-full">
+      <Content className="p-4 md:p-6 max-w-[1680px] mx-auto w-full">
         {!isSupabaseConfigured && (
           <Alert
             type="warning"

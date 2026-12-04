@@ -63,15 +63,19 @@ export const EmployeeDirectoryPage: React.FC<EmployeeDirectoryPageProps> = ({
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
-  // Danh sách các phòng ban duy nhất
-  const departments = useMemo(() => {
-    const deptSet = new Set<string>();
+  // Danh sách các vị trí công việc duy nhất (tách theo dấu phẩy từ cột position thật trên Supabase)
+  const positions = useMemo(() => {
+    const posSet = new Set<string>();
     employees.forEach((emp) => {
-      if (emp.department && emp.department.trim()) {
-        deptSet.add(emp.department.trim());
+      if (emp.position && emp.position.trim()) {
+        emp.position
+          .split(',')
+          .map((p) => p.trim())
+          .filter(Boolean)
+          .forEach((p) => posSet.add(p));
       }
     });
-    return Array.from(deptSet).sort();
+    return Array.from(posSet).sort();
   }, [employees]);
 
   // Số liệu thống kê tự động tính toán theo dữ liệu thực tế từ API (theo video)
@@ -114,13 +118,15 @@ export const EmployeeDirectoryPage: React.FC<EmployeeDirectoryPageProps> = ({
         }
       }
 
-      // 2. Lọc theo Phòng ban
-      if (
-        selectedDepartment &&
-        selectedDepartment !== 'all' &&
-        emp.department !== selectedDepartment
-      ) {
-        return false;
+      // 2. Lọc theo Vị trí công việc (hỗ trợ nhiều vị trí ngăn cách bởi dấu phẩy)
+      if (selectedDepartment && selectedDepartment !== 'all') {
+        const empPositions = (emp.position || '')
+          .split(',')
+          .map((p) => p.trim())
+          .filter(Boolean);
+        if (!empPositions.includes(selectedDepartment)) {
+          return false;
+        }
       }
 
       // 3. Lọc theo Trạng thái hồ sơ
@@ -258,7 +264,7 @@ export const EmployeeDirectoryPage: React.FC<EmployeeDirectoryPageProps> = ({
                 onSearchChange={setSearchKeyword}
                 selectedDepartment={selectedDepartment}
                 onDepartmentChange={setSelectedDepartment}
-                departments={departments}
+                departments={positions}
                 selectedStatus={selectedStatus}
                 onStatusChange={setSelectedStatus}
                 stats={stats}

@@ -129,8 +129,9 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({
           </h3>
 
           {/* Vị trí chức danh - Phòng ban */}
-          <div className="text-xs text-slate-500 font-medium mt-1 truncate" title={`${employee.position} - ${employee.department || ''}`}>
-            {employee.position} {employee.department && `- ${getDeptShort(employee.department)}`}
+          <div className="text-xs text-slate-500 font-medium mt-1 truncate" title={employee.position || 'Chưa phân công'}>
+            {employee.position || <span className="italic text-slate-400">Chưa phân công</span>}
+            {employee.department ? ` - ${getDeptShort(employee.department)}` : ''}
           </div>
 
           {/* HỆ THỐNG 2 TAG TRẠNG THÁI SONG SONG THEO VIDEO */}

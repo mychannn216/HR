@@ -161,12 +161,12 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
     return 'volcano';
   };
 
-  // Cấu hình các cột của bảng
+  // Cấu hình các cột của bảng (tối ưu chiều rộng để hiển thị đầy đủ không cần cuộn ngang trên desktop)
   const columns: ColumnsType<Employee> = [
     {
       title: 'STT',
       key: 'stt',
-      width: 60,
+      width: 52,
       align: 'center',
       render: (_, record) => (
         <span className="font-semibold text-slate-600">
@@ -178,7 +178,7 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
       title: 'Họ và tên',
       dataIndex: 'full_name',
       key: 'full_name',
-      width: 170,
+      width: 150,
       render: (text, record) => (
         <div>
           <span className="font-semibold text-slate-800">{text}</span>
@@ -194,7 +194,7 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
       title: 'Vị trí công việc',
       dataIndex: 'position',
       key: 'position',
-      width: 220,
+      width: 155,
       render: (posText: string | null) => {
         if (!posText || !posText.trim()) {
           return <span className="text-slate-400 text-xs italic">Chưa phân công</span>;
@@ -218,19 +218,19 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
     {
       title: 'Liên hệ',
       key: 'contact',
-      width: 160,
+      width: 185,
       render: (_, record) => (
-        <div className="text-sm">
+        <div className="text-xs sm:text-sm">
           {record.phone && (
-            <div className="flex items-center gap-1 text-slate-700">
-              <PhoneOutlined className="text-xs text-blue-500" />
+            <div className="flex items-center gap-1 text-slate-700 whitespace-nowrap">
+              <PhoneOutlined className="text-xs text-blue-500 flex-shrink-0" />
               <span>{record.phone}</span>
             </div>
           )}
           {record.email && (
             <div className="flex items-center gap-1 text-slate-500 text-xs">
-              <MailOutlined className="text-xs text-slate-400" />
-              <span>{record.email}</span>
+              <MailOutlined className="text-xs text-slate-400 flex-shrink-0" />
+              <span className="break-all">{record.email}</span>
             </div>
           )}
         </div>
@@ -240,9 +240,10 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
       title: 'CCCD / Định danh',
       dataIndex: 'id_card_no',
       key: 'id_card_no',
+      width: 135,
       render: (text, record) => (
         <div>
-          <span className="font-mono text-slate-700">{text || '—'}</span>
+          <span className="font-mono text-xs sm:text-sm text-slate-700">{text || '—'}</span>
           {record.id_card_issue_date && (
             <div className="text-xs text-slate-400">
               Cấp: {dayjs(record.id_card_issue_date).format('DD/MM/YYYY')}
@@ -254,8 +255,9 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
     {
       title: 'Tài khoản ngân hàng',
       key: 'bank',
+      width: 145,
       render: (_, record) => (
-        <div className="text-sm">
+        <div className="text-xs sm:text-sm">
           {record.bank_account_no ? (
             <>
               <div className="font-mono font-medium text-slate-700">
@@ -272,6 +274,7 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
     {
       title: 'Thời hạn HĐ',
       key: 'contract',
+      width: 115,
       render: (_, record) => {
         if (!record.contract_start_date) return <span className="text-slate-400">—</span>;
         const start = dayjs(record.contract_start_date).format('DD/MM/YYYY');
@@ -279,7 +282,7 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
           ? dayjs(record.contract_end_date).format('DD/MM/YYYY')
           : 'Không thời hạn';
         return (
-          <div className="text-xs text-slate-600">
+          <div className="text-xs text-slate-600 whitespace-nowrap">
             <div>Từ: {start}</div>
             <div>Đến: {end}</div>
           </div>
@@ -290,15 +293,15 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
       title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
-      width: 120,
+      width: 115,
       render: (status: EmployeeStatus) => renderStatusTag(status),
     },
     {
       title: 'Thao tác',
       key: 'actions',
-      width: 330,
+      width: 220,
       render: (_, record) => (
-        <Space size="small" wrap>
+        <div className="flex flex-col gap-1.5 items-start">
           {/* Nút Quản lý Job & PO */}
           <Tooltip title="Thêm job, tính giá tự động & gom tạo PO cho nhân sự">
             <Button
@@ -315,61 +318,63 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
             </Button>
           </Tooltip>
 
-          {/* Nút Xuất Hợp đồng khung */}
-          <Tooltip
-            title={`Xuất Hợp đồng khung (Số: ${generateContractCode(
-              getEmployeeFixedIndex(record.id),
-              record.full_name
-            )})`}
-          >
-            <Button
-              size="small"
-              type="primary"
-              ghost
-              icon={<FileWordOutlined />}
-              loading={exportingId === record.id}
-              onClick={() => handleExportContract(record)}
-              className="text-blue-600 border-blue-400"
+          <Space size={6}>
+            {/* Nút Xuất Hợp đồng khung */}
+            <Tooltip
+              title={`Xuất Hợp đồng khung (Số: ${generateContractCode(
+                getEmployeeFixedIndex(record.id),
+                record.full_name
+              )})`}
             >
-              Xuất HĐ
-            </Button>
-          </Tooltip>
-
-          {/* Nút Xem chi tiết */}
-          <Tooltip title="Xem chi tiết & ảnh CCCD/QR">
-            <Button
-              size="small"
-              icon={<EyeOutlined />}
-              onClick={() => {
-                setSelectedEmployee(record);
-                setDetailModalVisible(true);
-              }}
-            />
-          </Tooltip>
-
-          {/* Nút Chỉnh sửa */}
-          <Tooltip title="Chỉnh sửa hồ sơ">
-            <Button
-              size="small"
-              icon={<EditOutlined />}
-              onClick={() => onEdit(record)}
-            />
-          </Tooltip>
-
-          {/* Nút Xóa */}
-          <Popconfirm
-            title="Xác nhận xóa"
-            description={`Bạn có chắc muốn xóa nhân sự "${record.full_name}"?`}
-            onConfirm={() => deleteMutation.mutate(record.id)}
-            okText="Xóa"
-            cancelText="Hủy"
-            okButtonProps={{ danger: true, loading: deleteMutation.isPending }}
-          >
-            <Tooltip title="Xóa nhân sự">
-              <Button size="small" danger icon={<DeleteOutlined />} />
+              <Button
+                size="small"
+                type="primary"
+                ghost
+                icon={<FileWordOutlined />}
+                loading={exportingId === record.id}
+                onClick={() => handleExportContract(record)}
+                className="text-blue-600 border-blue-400"
+              >
+                Xuất HĐ
+              </Button>
             </Tooltip>
-          </Popconfirm>
-        </Space>
+
+            {/* Nút Xem chi tiết */}
+            <Tooltip title="Xem chi tiết & ảnh CCCD/QR">
+              <Button
+                size="small"
+                icon={<EyeOutlined />}
+                onClick={() => {
+                  setSelectedEmployee(record);
+                  setDetailModalVisible(true);
+                }}
+              />
+            </Tooltip>
+
+            {/* Nút Chỉnh sửa */}
+            <Tooltip title="Chỉnh sửa hồ sơ">
+              <Button
+                size="small"
+                icon={<EditOutlined />}
+                onClick={() => onEdit(record)}
+              />
+            </Tooltip>
+
+            {/* Nút Xóa */}
+            <Popconfirm
+              title="Xác nhận xóa"
+              description={`Bạn có chắc muốn xóa nhân sự "${record.full_name}"?`}
+              onConfirm={() => deleteMutation.mutate(record.id)}
+              okText="Xóa"
+              cancelText="Hủy"
+              okButtonProps={{ danger: true, loading: deleteMutation.isPending }}
+            >
+              <Tooltip title="Xóa nhân sự">
+                <Button size="small" danger icon={<DeleteOutlined />} />
+              </Tooltip>
+            </Popconfirm>
+          </Space>
+        </div>
       ),
     },
   ];
@@ -433,9 +438,10 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
       </Card>
 
       {/* BẢNG DỮ LIỆU */}
-      <Card className="border-slate-200 shadow-sm p-0">
+      <Card className="border-slate-200 shadow-sm" styles={{ body: { padding: '12px 16px' } }}>
         <Table
           rowKey="id"
+          size="middle"
           columns={columns}
           dataSource={filteredEmployees}
           loading={isLoading}
@@ -444,7 +450,7 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
             showSizeChanger: true,
             showTotal: (total) => `Tổng số ${total} nhân sự`,
           }}
-          scroll={{ x: 1250 }}
+          scroll={{ x: 'max-content' }}
         />
       </Card>
 
